@@ -4,119 +4,423 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+// 1. TEMA WARNA
+class AppColors {
+  static const darkBg = Color(0xFF0A0E0E);
+  static const cardBg = Color(0xFF1C1E1D);
+  static const neonGreen = Color(0xFF14FE1B);
+  static const textMain = Colors.white;
+  static const textSecondary = Color(0xFF8B8B8B);
+}
 
-  // This widget is the root of your application.
+// 2. APLIKASI UTAMA
+class MyApp extends StatelessWidget {
+  const MyApp({Key? key}) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Tugas TM10 Navigasi Routing',
       theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
+        brightness: Brightness.dark,
+        scaffoldBackgroundColor: AppColors.darkBg,
+        fontFamily: 'Sans',
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const ProfileScreen(),
     );
   }
 }
 
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  // This widget is the home page of your application. It is stateful, meaning
-  // that it has a State object (defined below) that contains fields that affect
-  // how it looks.
-
-  // This class is the configuration for the state. It holds the values (in this
-  // case the title) provided by the parent (in this case the App widget) and
-  // used by the build method of the State. Fields in a Widget subclass are
-  // always marked "final".
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-  int _counter = 0;
-
-  void _incrementCounter() {
-    setState(() {
-      // This call to setState tells the Flutter framework that something has
-      // changed in this State, which causes it to rerun the build method below
-      // so that the display can reflect the updated values. If we changed
-      // _counter without calling setState(), then the build method would not be
-      // called again, and so nothing would appear to happen.
-      _counter++;
-    });
-  }
+// 3. KERANGKA HALAMAN PROFIL
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    // This method is rerun every time setState is called, for instance as done
-    // by the _incrementCounter method above.
-    //
-    // The Flutter framework has been optimized to make rerunning build methods
-    // fast, so that you can just rebuild anything that needs updating rather
-    // than having to individually change instances of widgets.
+    return Scaffold(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          children: [
+            _buildTopBar(),
+            const SizedBox(height: 35),
+            _buildAvatarSection(),
+            const SizedBox(height: 20),
+            _buildInfoText(),
+            const SizedBox(height: 30),
+            _buildActionButtons(context), // Mengirim context untuk routing navigasi
+            const SizedBox(height: 25),
+            _buildStatsCards(),
+            const SizedBox(height: 25),
+            _buildMenuOptions(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTopBar() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: const [
+        Icon(Icons.arrow_back, color: Colors.white),
+        Text(
+          'Profile',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+        ),
+        Icon(Icons.settings_outlined, color: Colors.white),
+      ],
+    );
+  }
+
+  Widget _buildAvatarSection() {
+    return Center(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: AppColors.neonGreen, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.neonGreen.withOpacity(0.4),
+                  spreadRadius: 5,
+                  blurRadius: 20,
+                ),
+              ],
+            ),
+          ),
+          const CircleAvatar(
+            radius: 65,
+            backgroundColor: AppColors.cardBg,
+            backgroundImage: AssetImage('assets/profil.jpeg'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoText() {
+    return Column(
+      children: const [
+        Text(
+          "Joshua Charis",
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textMain),
+        ),
+        SizedBox(height: 5),
+        Text(
+          'Sistem Informasi',
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+      ],
+    );
+  }
+
+  // PENAMBAHAN TUGAS TM10: GESTURE DETECTOR UNTUK ROUTING
+  Widget _buildActionButtons(BuildContext context) {
+    return Row(
+      children: [
+        // Tombol EDIT PROFILE
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+              );
+            },
+            child: Container(
+              height: 45,
+              decoration: BoxDecoration(
+                color: AppColors.neonGreen,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.neonGreen.withOpacity(0.5),
+                    spreadRadius: 1,
+                    blurRadius: 10,
+                  ),
+                ],
+              ),
+              child: const Center(
+                child: Text(
+                  'EDIT PROFILE',
+                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 15),
+        // Tombol SHARE
+        Expanded(
+          child: GestureDetector(
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const ShareScreen()),
+              );
+            },
+            child: Container(
+              height: 45,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.neonGreen, width: 1.5),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Center(
+                child: Text(
+                  'SHARE',
+                  style: TextStyle(color: AppColors.neonGreen, fontWeight: FontWeight.bold, fontSize: 13),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildStatsCards() {
+    return Row(
+      children: [
+        Expanded(child: _buildSingleStatCard(Icons.school_outlined, "YEAR", "2024")),
+        const SizedBox(width: 15),
+        Expanded(child: _buildSingleStatCard(Icons.star_border_outlined, "GPA", "3.74")),
+      ],
+    );
+  }
+
+  Widget _buildSingleStatCard(IconData icon, String label, String value) {
+    return Container(
+      height: 100,
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(icon, color: AppColors.neonGreen, size: 18),
+              const SizedBox(width: 8),
+              Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+            ],
+          ),
+          Text(
+            value,
+            style: const TextStyle(color: AppColors.textMain, fontSize: 24, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuOptions() {
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.cardBg,
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Column(
+        children: [
+          _buildMenuRow(Icons.history, 'Academic History'),
+          const Divider(color: AppColors.darkBg, height: 1, thickness: 1),
+          _buildMenuRow(Icons.badge_outlined, 'Certificates'),
+          const Divider(color: AppColors.darkBg, height: 1, thickness: 1),
+          _buildMenuRow(Icons.security_outlined, 'Account Privacy'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMenuRow(IconData icon, String title) {
+    return ListTile(
+      leading: Icon(icon, color: AppColors.textSecondary),
+      title: Text(title, style: const TextStyle(color: AppColors.textMain, fontSize: 14)),
+      trailing: const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+    );
+  }
+}
+
+// ============================================================================
+// HALAMAN 1: EDIT PROFILE (Target Routing 1)
+// ============================================================================
+class EditProfileScreen extends StatelessWidget {
+  const EditProfileScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        // TRY THIS: Try changing the color here to a specific color (to
-        // Colors.amber, perhaps?) and trigger a hot reload to see the AppBar
-        // change color while the other colors stay the same.
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        // Here we take the value from the MyHomePage object that was created by
-        // the App.build method, and use it to set our appbar title.
-        title: Text(widget.title),
+        backgroundColor: AppColors.darkBg,
+        elevation: 0,
+        title: const Text('Edit profile', style: TextStyle(color: AppColors.textMain)),
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        children: [
+          // Bagian Foto Profil
+          Center(
+            child: Column(
+              children: [
+                const CircleAvatar(
+                  radius: 50,
+                  backgroundColor: AppColors.cardBg,
+                  backgroundImage: AssetImage('assets/profil.jpeg'), // Memanggil foto yang sama
+                ),
+                const SizedBox(height: 15),
+                const Text(
+                  'Edit picture or avatar',
+                  style: TextStyle(color: AppColors.neonGreen, fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 30),
+          
+          // Kolom Input Nama
+          _buildInputField('Name', 'Joshua Charis Giovanni Mangialu'),
+          const SizedBox(height: 20),
+          
+          // Kolom Input Prodi
+          _buildInputField('Program Studi', 'Sistem Informasi'),
+        ],
+      ),
+    );
+  }
+
+  // Fungsi bantuan untuk membuat kolom input berulang agar kode rapi
+  Widget _buildInputField(String label, String initialValue) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          initialValue: initialValue,
+          style: const TextStyle(color: AppColors.textMain),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AppColors.cardBg,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(15),
+              borderSide: BorderSide(color: Colors.grey.withOpacity(0.3)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(15),
+              borderSide: const BorderSide(color: AppColors.neonGreen, width: 2),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ============================================================================
+// HALAMAN 2: SHARE PROFILE (Target Routing 2)
+// ============================================================================
+class ShareScreen extends StatelessWidget {
+  const ShareScreen({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppColors.darkBg,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner, color: AppColors.neonGreen),
+            onPressed: () {},
+          )
+        ],
       ),
       body: Center(
-        // Center is a layout widget. It takes a single child and positions it
-        // in the middle of the parent.
         child: Column(
-          // Column is also a layout widget. It takes a list of children and
-          // arranges them vertically. By default, it sizes itself to fit its
-          // children horizontally, and tries to be as tall as its parent.
-          //
-          // Column has various properties to control how it sizes itself and
-          // how it positions its children. Here we use mainAxisAlignment to
-          // center the children vertically; the main axis here is the vertical
-          // axis because Columns are vertical (the cross axis would be
-          // horizontal).
-          //
-          // TRY THIS: Invoke "debug painting" (choose the "Toggle Debug Paint"
-          // action in the IDE, or press "p" in the console), to see the
-          // wireframe for each widget.
-          mainAxisAlignment: .center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('You have pushed the button this many times:'),
-            Text(
-              '$_counter',
-              style: Theme.of(context).textTheme.headlineMedium,
+            // Kartu Barcode (QR Code)
+            Container(
+              width: 250,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.neonGreen.withOpacity(0.3),
+                    spreadRadius: 5,
+                    blurRadius: 30,
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  // Menggunakan ikon bawaan agar tidak perlu install package tambahan
+                  const Icon(Icons.qr_code_2, size: 180, color: Colors.black),
+                  const SizedBox(height: 10),
+                  const Text(
+                    '@JOSHUACHARIS',
+                    style: TextStyle(
+                      color: Colors.black,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 50),
+            
+            // Barisan Tombol Aksi
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                _buildShareActionButton(Icons.share_outlined, 'Share profile'),
+                _buildShareActionButton(Icons.link, 'Copy link'),
+                _buildShareActionButton(Icons.download_outlined, 'Download'),
+              ],
             ),
           ],
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _incrementCounter,
-        tooltip: 'Increment',
-        child: const Icon(Icons.add),
-      ),
+    );
+  }
+
+  // Fungsi bantuan untuk membuat tombol aksi share
+  Widget _buildShareActionButton(IconData icon, String label) {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: AppColors.cardBg,
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.neonGreen.withOpacity(0.5), width: 1),
+          ),
+          child: Icon(icon, color: AppColors.textMain, size: 25),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          label,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+      ],
     );
   }
 }
